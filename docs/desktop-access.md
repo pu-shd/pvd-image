@@ -45,6 +45,15 @@ then run `./access.sh revoke --me --apply` and check status.
 
 ## Rosters
 
+For courses using Canvas, the [Enrollments API](https://developerdocs.instructure.com/services/canvas/resources/enrollments#method.enrollments_api.index)
+can supply the student roster. Select the course for the intended term and
+retrieve all pages of
+`GET /api/v1/courses/:course_id/enrollments?type[]=StudentEnrollment&state[]=active`.
+Match each active student to a unique Entra account. Set aside missing or
+ambiguous matches for review and use the verified Entra object IDs in
+`add.txt` for the grant preview below. Prepare this list separately from
+`access.sh`. Keep API tokens and enrollment data out of source control and logs.
+
 Use one Entra object ID per line. Keep files outside the checkout and image.
 Use separate inputs for users and security groups. Blank lines and duplicate
 IDs are ignored. Output summarizes counts without listing principals.

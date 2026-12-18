@@ -8,3 +8,9 @@
 # Microsoft's download folder for the Visual C++ 2010 SP1 x64 redistributable,
 # used by scripts/Install-PyKXClient.ps1. A fixed public vendor URL.
 165255E7-1014-4D0A-B094-B6A430A6BFFC
+
+# Microsoft built-in Azure role definition IDs, identical across subscriptions.
+# Desktop Virtualization User (the only role managed by access.sh).
+1d18fff3-a72a-46b5-b4a9-0b38a3cd7e63
+# Virtual Machine User Login (read-only diagnostic).
+fb879df8-f326-4884-b1cf-06f3ad86be52

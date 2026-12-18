@@ -45,6 +45,10 @@ one interactive session — see [Finishing the image](#finishing-the-image).
 
 ## Requirements
 
+For [published desktop access](docs/desktop-access.md), use zsh, Azure CLI
+and Python 3.11+ on the operator machine. The following requirements apply
+to image customization.
+
 - macOS or Linux, `zsh`
 - [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli), logged in
   (`az login`)
@@ -97,13 +101,20 @@ AVD_CONFIG=~/images/lab-b.env ./deploy.sh --start
 That makes a two-repo split practical, and it is how this is used in practice:
 this repository stays public and generic, while each image's identifiers and
 version pins live in their own **private** repo — one per image, named for it.
-A three-line wrapper beside the config is usually enough:
+A private wrapper can select and forward the supported commands.
 
 ```zsh
 #!/usr/bin/env zsh
-# ./pvd deploy --start
-SCRIPT_DIR="${0:A:h}"
-AVD_CONFIG="$SCRIPT_DIR/config.env" exec "${SCRIPT_DIR:h}/pvd-image/$1.sh" "${@:2}"
+# ./pvd access status --me
+set -euo pipefail
+root="${0:A:h}"
+case ${1-} in
+  deploy|access) driver="$1.sh" ;;
+  *) exit 2 ;;
+esac
+shift
+export AVD_CONFIG="$root/config.env"
+exec "${root:h}/pvd-image/$driver" "$@"
 ```
 
 Benefits worth the small indirection:
@@ -129,6 +140,7 @@ below still applies, and map commands explicitly rather than interpolating
 | `shortcuts.sh` | All-users desktop shortcuts (`--remove` to undo) |
 | `pykx.sh` | PyKX query client for all users (`--remove` to undo) |
 | `teardown.sh` | Delete the drivers' run-command resources, optionally deallocate the VM |
+| `access.sh` | Preview, grant or revoke direct desktop assignments for users or groups |
 | `common.sh` | Shared config loading, Azure preflight, power/agent helpers |
 | `scripts/Install-VisualStudio.ps1` | Guest side: idempotent, self-verifying install |
 | `scripts/Uninstall-VisualStudio.ps1` | Guest side: uninstall by path, verified |
@@ -138,8 +150,8 @@ below still applies, and map commands explicitly rather than interpolating
 | `tests/` | Pester suites (guest logic) and zsh suites (drivers, mocked `az`) |
 | `Dockerfile`, `docker-compose.yml` | Containerised test run |
 
-All drivers support `--dry-run`, which prints what would be dispatched and
-changes nothing. Use it first.
+Preview changes with `--dry-run` where supported. Desktop access changes
+require explicit `--apply`. The teardown driver has no preview mode.
 
 ## Documentation
 
@@ -150,6 +162,7 @@ changes nothing. Use it first.
 | [docs/pykx.md](docs/pykx.md) | The PyKX query client: what it installs, pinning, the check, what users run |
 | [docs/host-pools.md](docs/host-pools.md) | After the image: clone pools from an empty template pool, single sign-on RDP properties, Start VM on Connect, checks from Azure |
 | [docs/cost-and-cleanup.md](docs/cost-and-cleanup.md) | Run-command reuse and limits, what actually costs money, measured figures |
+| [docs/desktop-access.md](docs/desktop-access.md) | Desktop assignments, test accounts and rosters |
 | [docs/access.md](docs/access.md) | Proving which access routes exist in your environment; required permissions |
 | [docs/troubleshooting.md](docs/troubleshooting.md) | Every failure mode hit in practice, with diagnosis and fix |
 
@@ -177,10 +190,12 @@ docker-compose build
 docker-compose run --rm tests
 ```
 
-**336 tests** across six suites, requiring no Azure subscription and no Windows
+**361 tests** across seven suites, requiring no Azure subscription and no Windows
 host: 188 Pester tests over the guest decision logic (external edges mocked),
-plus 148 zsh tests driving each shell entry point against a mock `az` in
-`tests/mocks/az`.
+148 zsh tests for the image drivers and 25 desktop access tests with mocked
+Azure calls. The access suite also checks formatting, lint and strict types.
+For that suite alone, use uv 0.13.16 with `uv sync --locked` followed by
+`.venv/bin/python -m pytest -q tests/test_access.py`.
 The runner fails if any suite fails, and also if a suite reports zero tests or no
 summary line — an empty run must not look green.
 

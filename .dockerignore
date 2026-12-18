@@ -4,3 +4,13 @@ config.env.bak
 logs/
 test-results/
 .git/
+.env*
+rosters/
+.venv/
+**/__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+node_modules/
+*.db
+build/

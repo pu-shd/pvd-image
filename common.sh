@@ -10,11 +10,14 @@ log()  { print -r -- "$(date -u +%Y-%m-%dT%H:%M:%SZ) [INFO]  $*" }
 warn() { print -r -- "$(date -u +%Y-%m-%dT%H:%M:%SZ) [WARN]  $*" >&2 }
 die()  { print -r -- "$(date -u +%Y-%m-%dT%H:%M:%SZ) [ERROR] $*" >&2; return 1 }
 
-# load_config [VAR...]: every driver needs the target VM; a driver names any
-# further settings it cannot run without (deploy.sh: VS_EXPECTED_VERSION).
+# Image drivers need a VM. Desktop assignment management only needs the AVD resources.
 load_config() {
+  load_settings AVD_SUBSCRIPTION_ID AVD_RESOURCE_GROUP AVD_VM_NAME "$@"
+}
+
+load_settings() {
   local cfg="${AVD_CONFIG:-$SCRIPT_DIR/config.env}"
-  local -a required=( AVD_SUBSCRIPTION_ID AVD_RESOURCE_GROUP AVD_VM_NAME "$@" )
+  local -a required=( "$@" )
   if [[ ! -f "$cfg" ]]; then
     die "config not found: $cfg
   Create it from the template and fill in your own values:

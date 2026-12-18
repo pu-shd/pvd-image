@@ -5,3 +5,16 @@ config.env.bak
 # Run artefacts.
 logs/
 test-results/
+
+# Private inputs and local development.
+.env*
+rosters/
+.venv/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.pyc
+node_modules/
+*.db
+build/
